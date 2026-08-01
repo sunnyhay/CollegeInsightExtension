@@ -34,6 +34,7 @@ const REQUIRED_SPA_ORIGINS = [
 const PORTAL_ORIGINS = [
   "https://apply.commonapp.org/*",
   "https://api25.commonapp.org/*",
+  "https://api26.commonapp.org/*",
   "https://cognito-idp.us-west-2.amazonaws.com/*",
   "https://apply.universityofcalifornia.edu/*",
 ];

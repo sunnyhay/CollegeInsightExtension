@@ -36,6 +36,16 @@ describe("extractKeyFromBundle", () => {
     );
   });
 
+  it("extracts an api26 base and key as one configuration", () => {
+    const config = extractor.extractApiConfigFromBundle(
+      'var cfg={baseUrl:"https://api26.commonapp.org",apiKey:"ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"};',
+    );
+    expect(config).toEqual({
+      baseUrl: "https://api26.commonapp.org",
+      key: "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456",
+    });
+  });
+
   it("does NOT extract the decoy X-API-Key header literal", () => {
     // Regression guard (2026-07-04): the `"X-API-Key":"..."` literal is a
     // decoy key that api25 rejects with 403 on the authenticated endpoints.
@@ -128,13 +138,29 @@ describe("resolveApiKey", () => {
 
   it("returns cached key without fetching when fresh", async () => {
     const storage = makeStorage({
-      caApiKey: { key: "cachedkey1234567890abcdef", cachedAt: Date.now() },
+      caApiKey: {
+        key: "cachedkey1234567890abcdef",
+        baseUrl: "https://api25.commonapp.org",
+        cachedAt: Date.now(),
+      },
     });
     const fetchImpl = jest.fn();
     const result = await extractor.resolveApiKey({ storage, fetchImpl });
     expect(result.source).toBe("cache");
     expect(result.key).toBe("cachedkey1234567890abcdef");
+    expect(result.baseUrl).toBe("https://api25.commonapp.org");
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("re-discovers when a pre-rollover cache has no API base", async () => {
+    const storage = makeStorage({
+      caApiKey: { key: "cachedkey1234567890abcdef", cachedAt: Date.now() },
+    });
+    const fetchImpl = makeFetch(html, validBundle);
+    const result = await extractor.resolveApiKey({ storage, fetchImpl });
+    expect(result.source).toBe("extracted");
+    expect(result.baseUrl).toBe("https://api25.commonapp.org");
+    expect(fetchImpl).toHaveBeenCalled();
   });
 
   it("extracts and caches when no cache exists", async () => {
@@ -148,7 +174,9 @@ describe("resolveApiKey", () => {
     });
     expect(result.source).toBe("extracted");
     expect(result.key).toBe("tYFvpgKw3GaxrwoztllAc2j5bekLdMF25aayCxwx");
+    expect(result.baseUrl).toBe("https://api25.commonapp.org");
     expect(storage._store.caApiKey.key).toBe(result.key);
+    expect(storage._store.caApiKey.baseUrl).toBe(result.baseUrl);
     expect(emit).toHaveBeenCalledWith(
       "agent.ca.apikey_extracted",
       expect.objectContaining({ source: "startup" }),
@@ -159,6 +187,7 @@ describe("resolveApiKey", () => {
     const storage = makeStorage({
       caApiKey: {
         key: "oldkey1234567890abcdef0123",
+        baseUrl: "https://api25.commonapp.org",
         cachedAt: Date.now(),
       },
     });

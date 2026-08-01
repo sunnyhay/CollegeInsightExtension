@@ -6,7 +6,8 @@
  *      from window.localStorage and ship it to the service worker for caching.
  *   2. Listen for chrome.runtime messages from the service worker (originating from
  *      the CollegeInsight SPA) and execute Common App API calls FROM THIS ORIGIN.
- *      api25.commonapp.org enforces an Origin allowlist (only https://apply.commonapp.org),
+ *      Common App's versioned API enforces an Origin allowlist (only
+ *      https://apply.commonapp.org),
  *      so the actual fetch() must run here, not in the service worker.
  *   3. Refresh the idToken via cognito-idp before each batch if expired.
  *
@@ -21,7 +22,7 @@
 (() => {
   const COGNITO_CLIENT_ID = "7nlsd88gsm2rlvu45jv7g8edh8";
   const COGNITO_REGION = "us-west-2";
-  const CA_API_BASE = "https://api25.commonapp.org";
+  const DEFAULT_CA_API_BASE = "https://api25.commonapp.org";
   // Phase 1 #1.6: dynamic key resolution. Module loaded by manifest before us.
   const keyExtractor =
     (typeof window !== "undefined" && window.__ciApiKeyExtractor) || null;
@@ -145,18 +146,22 @@
     return { idToken: refreshed.idToken, refreshed: true };
   }
 
-  /** Common App API call. Must run from this origin to satisfy the api25 Origin allowlist.
+  /** Common App API call. Must run from this origin to satisfy the API Origin allowlist.
    *  On 401/403 (likely apikey_rotated), force-refresh the key and retry once. */
   async function caApi(method, path, body, idToken, attempt) {
     const tries = attempt || 0;
-    const { key: apiKey, extractionFailed } = await getApiKey(tries > 0);
+    const {
+      key: apiKey,
+      baseUrl = DEFAULT_CA_API_BASE,
+      extractionFailed,
+    } = await getApiKey(tries > 0);
     if (!apiKey) {
       // Extractor failed closed — do not attempt the API call.
       throw new Error("apikey_extraction_failed");
     }
     let resp;
     try {
-      resp = await fetch(`${CA_API_BASE}${path}`, {
+      resp = await fetch(`${baseUrl}${path}`, {
         method,
         headers: {
           Authorization: idToken,

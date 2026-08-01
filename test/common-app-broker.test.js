@@ -35,6 +35,7 @@ const BROKER_SOURCE = fs.readFileSync(
 function bootBroker({
   apiResponse = { validAnswers: [{ questionId: 1 }], invalidAnswers: [] },
   apiKey = "test-api-key",
+  apiBase = "https://api25.commonapp.org",
   storedSession = null,
 } = {}) {
   const events = [];
@@ -83,6 +84,7 @@ function bootBroker({
     __ciApiKeyExtractor: {
       resolveApiKey: jest.fn(async () => ({
         key: apiKey,
+        baseUrl: apiBase,
         extractionFailed: false,
       })),
     },
@@ -150,7 +152,11 @@ function bootBroker({
   if (!listener) {
     throw new Error("Broker did not register an onMessage listener");
   }
-  return { listener, getEvents: () => events.slice() };
+  return {
+    listener,
+    getEvents: () => events.slice(),
+    getFetchUrls: () => fetchImpl.mock.calls.map(([url]) => url),
+  };
 }
 
 /** Drive the broker listener; resolves with the response sent. */
@@ -182,6 +188,19 @@ const FAKE_SESSION = {
 };
 
 describe("common-app-broker — Phase 8 follow-up agent.ca.fill A/B parity", () => {
+  it("uses the API base discovered with the live bundle", async () => {
+    const { listener, getFetchUrls } = bootBroker({
+      apiBase: "https://api26.commonapp.org",
+      storedSession: FAKE_SESSION,
+      apiResponse: { colleges: [] },
+    });
+    const response = await callListener(listener, { type: "CA_LIST_COLLEGES" });
+    expect(response.success).toBe(true);
+    expect(getFetchUrls()).toContain(
+      "https://api26.commonapp.org/applicant/mycolleges",
+    );
+  });
+
   it("CA_SAVE_ANSWERS success emits agent.ca.fill with messageType + section + collegeUnitid + filledCount + flaggedCount", async () => {
     const { listener, getEvents } = bootBroker({
       apiResponse: {
