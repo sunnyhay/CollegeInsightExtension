@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CollegeInsight Autofill",
   "version": "1.0.0",
-  "description": "Fill college applications from your CollegeInsight profile",
+  "description": "Autofill Common App sections from your CollegeInsight.ai profile with field-by-field review and zero password sharing.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
     "https://www.collegeinsight.ai/*",

@@ -40,8 +40,12 @@ const PORTAL_ORIGINS = [
 ];
 
 describe("manifest.json — content_scripts bridge coverage", () => {
-  it("declares MV3", () => {
+  it("declares MV3 and keeps Chrome Web Store description within 132 chars", () => {
     expect(manifest.manifest_version).toBe(3);
+    expect(manifest.description.length).toBeGreaterThan(20);
+    expect(manifest.description.length).toBeLessThanOrEqual(132);
+    expect(manifest.description).toContain("Common App");
+    expect(manifest.description).toContain("CollegeInsight.ai");
   });
 
   it("injects ci-bridge.js on every SPA origin (Phase 1 #1.5)", () => {
