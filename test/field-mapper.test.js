@@ -159,13 +159,13 @@ describe("mapFieldsToValues", () => {
         {
           portalSelector: "#gpa",
           portalLabel: "GPA",
-          twinPath: "academic.gpa",
+          compassPath: "academic.gpa",
           inputType: "text",
         },
         {
           portalSelector: "#email",
           portalLabel: "Email",
-          twinPath: "demographics.email",
+          compassPath: "demographics.email",
           inputType: "text",
         },
       ],
@@ -193,7 +193,7 @@ describe("mapFieldsToValues", () => {
         {
           portalSelector: "#firstName",
           portalLabel: "First Name",
-          twinPath: "demographics.displayName",
+          compassPath: "demographics.displayName",
           twinTransform: "firstName",
           inputType: "text",
         },
@@ -210,7 +210,7 @@ describe("mapFieldsToValues", () => {
         {
           portalSelector: "#phone",
           portalLabel: "Phone",
-          twinPath: "demographics.phone",
+          compassPath: "demographics.phone",
           inputType: "text",
         },
       ],
@@ -229,7 +229,7 @@ describe("mapFieldsToValues", () => {
         {
           portalSelector: "#name",
           portalLabel: "Name",
-          twinPath: "demographics.displayName",
+          compassPath: "demographics.displayName",
           inputType: "text",
           maxLength: 5,
         },
@@ -255,13 +255,13 @@ describe("mapFieldsToValues", () => {
         {
           portalSelectorTemplate: "#text_ques_{nameId}",
           portalLabel: "Activity Name",
-          twinPath: "activities[{i}].name",
+          compassPath: "activities[{i}].name",
           inputType: "text",
         },
         {
           portalSelectorTemplate: "#text_ques_{hoursId}",
           portalLabel: "Hours/Week",
-          twinPath: "activities[{i}].hoursPerWeek",
+          compassPath: "activities[{i}].hoursPerWeek",
           inputType: "text",
         },
       ],
@@ -311,25 +311,25 @@ describe("mapFieldsToValues", () => {
             {
               optionId: "1422",
               label: "9",
-              twinPath: "activities[{i}].participationGrades",
+              compassPath: "activities[{i}].participationGrades",
               twinValue: 9,
             },
             {
               optionId: "1423",
               label: "10",
-              twinPath: "activities[{i}].participationGrades",
+              compassPath: "activities[{i}].participationGrades",
               twinValue: 10,
             },
             {
               optionId: "1424",
               label: "11",
-              twinPath: "activities[{i}].participationGrades",
+              compassPath: "activities[{i}].participationGrades",
               twinValue: 11,
             },
             {
               optionId: "1425",
               label: "12",
-              twinPath: "activities[{i}].participationGrades",
+              compassPath: "activities[{i}].participationGrades",
               twinValue: 12,
             },
           ],
